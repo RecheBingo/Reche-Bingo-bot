@@ -20,7 +20,7 @@
             color: var(--text-color);
         }
 
-        /* የመግቢያ ገጽ (Login Screen) */
+        /* የመግቢያ ገጽ */
         #loginOverlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -201,6 +201,10 @@
             border-radius: 6px;
             font-size: 14px;
         }
+        #customKebele {
+            margin-top: 8px;
+            display: none;
+        }
         .submit-btn {
             background-color: var(--accent-color);
             color: white;
@@ -358,7 +362,28 @@
                 </div>
                 <div class="form-group">
                     <label>ቀበሌ / ጎጥ *</label>
-                    <input type="text" id="kebele" placeholder="የቀበሌውን ስም ወይም ቁጥር ያስገቡ" required>
+                    <select id="kebeleSelect" onchange="toggleCustomKebele()" required>
+                        <option value="">ቀበሌ ይምረጡ...</option>
+                        <option value="ማልጋሽ (Malgash)">ማልጋሽ (Malgash)</option>
+                        <option value="አምበር ዙሪያ (Amber Zuriya)">አምበር ዙሪያ (Amber Zuriya)</option>
+                        <option value="አምበር 01 (Amber 01)">አምበር 01 (Amber 01)</option>
+                        <option value="ዳገት (Daget)">ዳገት (Daget)</option>
+                        <option value="ሰንደባ (Sendeba)">ሰንደባ (Sendeba)</option>
+                        <option value="ዘንክር (Zenkir)">ዘንክር (Zenkir)</option>
+                        <option value="ሸምቡርማ (Shemburma)">ሸምቡርማ (Shemburma)</option>
+                        <option value="ጉዳልማ ከተማ (Gudalma Ketema)">ጉዳልማ ከተማ (Gudalma Ketema)</option>
+                        <option value="ጉዳልማ ዙሪያ (Gudalma Zuriya)">ጉዳልማ ዙሪያ (Gudalma Zuriya)</option>
+                        <option value="ገንቱዋ (Gentuwa)">ገንቱዋ (Gentuwa)</option>
+                        <option value="እነቂይ (Enakiy)">እነቂይ (Enakiy)</option>
+                        <option value="ታላክ አምቢያ (Talake Ambia)">ታላክ አምቢያ (Talake Ambia)</option>
+                        <option value="ጃማ ከተማ (Jama Ketema)">ጃማ ከተማ (Jama Ketema)</option>
+                        <option value="ጃማ ዙሪያ (Jama Zuriya)">ጃማ ዙሪያ (Jama Zuriya)</option>
+                        <option value="አደሰጋ (Adesega)">አደሰጋ (Adesega)</option>
+                        <option value="የጎራ (Yegora)">የጎራ (Yegora)</option>
+                        <option value="ጥቁር አደብር (Tikure Adebir)">ጥቁር አደብር (Tikure Adebir)</option>
+                        <option value="OTHER">ሌላ ቀበሌ (በእጅ ለማስገባት)</option>
+                    </select>
+                    <input type="text" id="customKebele" placeholder="የቀበሌውን ስም ያስገቡ">
                 </div>
                 <div class="form-group">
                     <label>የህፃኑ ሁኔታ (Vulnerability Status) *</label>
@@ -461,6 +486,27 @@
         location.reload();
     }
 
+    function toggleCustomKebele() {
+        const select = document.getElementById('kebeleSelect');
+        const customInput = document.getElementById('customKebele');
+        if (select.value === 'OTHER') {
+            customInput.style.display = 'block';
+            customInput.required = true;
+        } else {
+            customInput.style.display = 'none';
+            customInput.required = false;
+            customInput.value = '';
+        }
+    }
+
+    function getSelectedKebele() {
+        const select = document.getElementById('kebeleSelect');
+        if (select.value === 'OTHER') {
+            return document.getElementById('customKebele').value.trim();
+        }
+        return select.value;
+    }
+
     let childrenData = JSON.parse(localStorage.getItem('anededChildrenRecords')) || [];
 
     function updateStats() {
@@ -496,12 +542,18 @@
     document.getElementById('childForm').addEventListener('submit', function(e) {
         e.preventDefault();
 
+        const kebeleVal = getSelectedKebele();
+        if (!kebeleVal) {
+            alert('እባክዎ ቀበሌውን ይምረጡ ወይም ያስገቡ!');
+            return;
+        }
+
         const newChild = {
             id: Math.floor(1000 + Math.random() * 9000),
             name: document.getElementById('childName').value,
             gender: document.getElementById('gender').value,
             age: document.getElementById('age').value,
-            kebele: document.getElementById('kebele').value,
+            kebele: kebeleVal,
             status: document.getElementById('status').value,
             education: document.getElementById('education').value,
             guardianName: document.getElementById('guardianName').value,
@@ -514,6 +566,7 @@
         localStorage.setItem('anededChildrenRecords', JSON.stringify(childrenData));
         
         this.reset();
+        toggleCustomKebele();
         displayData();
         alert('የህፃኑ መረጃ በአነደድ ወረዳ ሴ/ህ/ማ/ጉዳይ ጽ/ቤት መዝገብ ላይ በተሳካ ሁኔታ ተመዝግቧል!');
     });
