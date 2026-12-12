@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>አነደድ ወረዳ ሴቶች፣ ህፃናትና ማህበራዊ ጉዳይ ጽ/ቤት - የህፃናት መረጃ ሲስተም</title>
+    <style>
+        :root {
+            --primary-color: #1b4f72;
+            --secondary-color: #2874a6;
+            --accent-color: #27ae60;
+            --bg-color: #f0f4f8;
+            --text-color: #2c3e50;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 15px;
+            color: var(--text-color);
+        }
+
+        /* የመግቢያ ገጽ (Login Screen) */
+        #loginOverlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, #1b4f72, #2874a6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 15px;
+        }
+        .login-box {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+        .login-box h2 {
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+            font-size: 20px;
+        }
+        .login-box p {
+            margin: 0 0 20px 0;
+            font-size: 13px;
+            color: #636e72;
+        }
+        .login-input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+        .login-input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        .login-input-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        .login-btn:hover {
+            background-color: #153c57;
+        }
+        .error-msg {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+            font-weight: 600;
+        }
+
+        /* ዋናው ሲስተም */
+        #mainApp {
+            display: none;
+        }
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 4px solid #f1c40f;
+            position: relative;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+        .header h3 {
+            margin: 5px 0 0 0;
+            font-size: 15px;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+        .header p {
+            margin: 8px 0 0 0;
+            font-size: 14px;
+            background: rgba(255,255,255,0.15);
+            display: inline-block;
+            padding: 4px 15px;
+            border-radius: 20px;
+        }
+        .logout-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .content {
+            padding: 25px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            border-left: 5px solid var(--secondary-color);
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .stat-card.female { border-left-color: #e84393; }
+        .stat-card.male { border-left-color: #0984e3; }
+        .stat-card.ovc { border-left-color: #e67e22; }
+        .stat-card h4 {
+            margin: 0;
+            font-size: 13px;
+            color: #636e72;
+        }
+        .stat-card span {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: block;
+            margin-top: 5px;
+        }
+        .form-section-title {
+            font-size: 17px;
+            color: var(--primary-color);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        input, select {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .submit-btn {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+        }
+        .submit-btn:hover {
+            background-color: #219150;
+        }
+        .action-bar {
+            margin: 30px 0 15px 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .action-bar input {
+            flex: 1;
+            min-width: 260px;
+            padding: 10px 15px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 6px;
+        }
+        .export-btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 11px;
+            text-align: left;
+            font-size: 13.5px;
+        }
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            white-space: nowrap;
+        }
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .footer {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            font-size: 12px;
+            color: #7f8c8d;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 1. የመግቢያ ገጽ -->
+<div id="loginOverlay">
+    <div class="login-box">
+        <div style="font-size: 40px; margin-bottom: 10px;">🔐</div>
+        <h2>አነደድ ወረዳ ሴ/ህ/ማ/ጉዳይ ጽ/ቤት</h2>
+        <p>የህፃናት መረጃ ሲስተም መግቢያ</p>
+        <form id="loginForm">
+            <div class="login-input-group">
+                <label>የተጠቃሚ ስም (Username)</label>
+                <input type="text" id="username" placeholder="የተጠቃሚ ስም ያስገቡ" required>
+            </div>
+            <div class="login-input-group">
+                <label>የይለፍ ቃል (Password)</label>
+                <input type="password" id="password" placeholder="የይለፍ ቃል ያስገቡ" required>
+            </div>
+            <button type="submit" class="login-btn">ግባ (Login)</button>
+            <div id="loginError" class="error-msg">❌ የተጠቃሚ ስም ወይም የይለፍ ቃል ተሳስቷል!</div>
+        </form>
+    </div>
+</div>
+
+<!-- 2. ዋናው የሲስተም ገጽ -->
+<div id="mainApp" class="container">
+    <div class="header">
+        <button class="logout-btn" onclick="logout()">🔒 ውጣ (Logout)</button>
+        <h1>አነደድ ወረዳ ሴቶች፣ ህፃናትና ማህበራዊ ጉዳይ ጽ/ቤት</h1>
+        <h3>Aneded Woreda Women, Children and Social Affairs Office</h3>
+        <p>📋 የህፃናት መረጃ መሰብሰቢያ እና መከታተያ ሲስተም</p>
+    </div>
+
+    <div class="content">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>ጠቅላላ የተመዘገቡ ህፃናት</h4>
+                <span id="totalCount">0</span>
+            </div>
+            <div class="stat-card male">
+                <h4>ወንድ ህፃናት</h4>
+                <span id="maleCount">0</span>
+            </div>
+            <div class="stat-card female">
+                <h4>ሴት ህፃናት</h4>
+                <span id="femaleCount">0</span>
+            </div>
+            <div class="stat-card ovc">
+                <h4>ልዩ ድጋፍ የሚሹ (OVC)</h4>
+                <span id="ovcCount">0</span>
+            </div>
+        </div>
+
+        <div class="form-section-title">➕ አዲስ የህፃን መረጃ መመዝገቢያ ቅጽ</div>
+        <form id="childForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>የህፃኑ ሙሉ ስም (ከነአያት) *</label>
+                    <input type="text" id="childName" placeholder="ሙሉ ስም ያስገቡ" required>
+                </div>
+                <div class="form-group">
+                    <label>ፆታ *</label>
+                    <select id="gender" required>
+                        <option value="">ይምረጡ...</option>
+                        <option value="ወንድ">ወንድ</option>
+                        <option value="ሴት">ሴት</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ዕድሜ (በዓመት) *</label>
+                    <input type="number" id="age" min="0" max="18" placeholder="ለምሳሌ፡ 8" required>
+                </div>
+                <div class="form-group">
+                    <label>ቀበሌ / ጎጥ *</label>
+                    <input type="text" id="kebele" placeholder="የቀበሌውን ስም ወይም ቁጥር ያስገቡ" required>
+                </div>
+                <div class="form-group">
+                    <label>የህፃኑ ሁኔታ (Vulnerability Status) *</label>
+                    <select id="status" required>
+                        <option value="መደበኛ">መደበኛ (ከቤተሰብ ጋር የሚኖር)</option>
+                        <option value="ሙሉ ወላጅ አልባ">ሙሉ ወላጅ አልባ (Double Orphan)</option>
+                        <option value="አንድ ወላጅ የሌለው">አንድ ወላጅ የሌለው (Single Orphan)</option>
+                        <option value="በኢኮኖሚ ችግር ውስጥ ያለ">በከፍተኛ የኢኮኖሚ ችግር ውስጥ ያለ</option>
+                        <option value="የአካል ጉዳተኛ">የአካል ጉዳተኛ ህፃን</option>
+                        <option value="ጥቃት የደረሰበት/የተጋለጠ">ለጥቃት የተጋለጠ / ድጋፍ የሚሻ</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>የትምህርት ሁኔታ *</label>
+                    <select id="education" required>
+                        <option value="በትምህርት ላይ">በትምህርት ላይ ያለ</option>
+                        <option value="ከትምህርት ያቋረጠ">ከትምህርት ያቋረጠ</option>
+                        <option value="ዕድሜው ያልደረሰ">ለትምህርት ዕድሜው ያልደረሰ</option>
+                        <option value="ያልተማረ">ያልተማረ</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>የወላጅ / አሳዳጊ ሙሉ ስም *</label>
+                    <input type="text" id="guardianName" placeholder="የአሳዳጊ ስም" required>
+                </div>
+                <div class="form-group">
+                    <label>የአሳዳጊ ስልክ ቁጥር *</label>
+                    <input type="tel" id="phone" placeholder="09..." required>
+                </div>
+                <div class="form-group">
+                    <label>የተደረገ ድጋፍ / ልዩ ማስታወሻ</label>
+                    <input type="text" id="supportNote" placeholder="ለምሳሌ፡ የትምህርት ቁሳቁስ ተሰጥቶታል">
+                </div>
+            </div>
+            <button type="submit" class="submit-btn">መረጃውን መዝግብ</button>
+        </form>
+
+        <div class="action-bar">
+            <input type="text" id="searchInput" onkeyup="searchChild()" placeholder="🔍 በህፃኑ ስም፣ በቀበሌ፣ በሁኔታ ወይም በስልክ ይፈልጉ...">
+            <button type="button" class="export-btn" onclick="exportToCSV()">📥 መረጃውን ወደ Excel (CSV) አውርድ</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>መለያ</th>
+                        <th>የህፃኑ ሙሉ ስም</th>
+                        <th>ፆታ</th>
+                        <th>ዕድሜ</th>
+                        <th>ቀበሌ</th>
+                        <th>የህፃኑ ሁኔታ</th>
+                        <th>ትምህርት</th>
+                        <th>የአሳዳጊ ስም</th>
+                        <th>ስልክ</th>
+                        <th>ማስታወሻ</th>
+                        <th>ድርጊት</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer">
+        አነደድ ወረዳ ሴቶች፣ ህፃናትና ማህበራዊ ጉዳይ ጽ/ቤት &copy; 2019 ዓ.ም (2026)
+    </div>
+</div>
+
+<script>
+    const VALID_USER = "demeke";
+    const VALID_PASS = "092455";
+
+    if (sessionStorage.getItem('isLoggedIn') === 'true') {
+        showMainApp();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value.trim();
+
+        if (user === VALID_USER && pass === VALID_PASS) {
+            sessionStorage.setItem('isLoggedIn', 'true');
+            showMainApp();
+        } else {
+            document.getElementById('loginError').style.display = 'block';
+        }
+    });
+
+    function showMainApp() {
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        displayData();
+    }
+
+    function logout() {
+        sessionStorage.removeItem('isLoggedIn');
+        location.reload();
+    }
+
+    let childrenData = JSON.parse(localStorage.getItem('anededChildrenRecords')) || [];
+
+    function updateStats() {
+        document.getElementById('totalCount').innerText = childrenData.length;
+        document.getElementById('maleCount').innerText = childrenData.filter(c => c.gender === 'ወንድ').length;
+        document.getElementById('femaleCount').innerText = childrenData.filter(c => c.gender === 'ሴት').length;
+        document.getElementById('ovcCount').innerText = childrenData.filter(c => c.status !== 'መደበኛ').length;
+    }
+
+    function displayData(data = childrenData) {
+        const tableBody = document.getElementById('tableBody');
+        tableBody.innerHTML = '';
+
+        data.forEach((child) => {
+            const row = `<tr>
+                <td><strong>#ANE-${child.id}</strong></td>
+                <td><strong>${child.name}</strong></td>
+                <td>${child.gender}</td>
+                <td>${child.age}</td>
+                <td>${child.kebele}</td>
+                <td><span class="badge">${child.status}</span></td>
+                <td>${child.education}</td>
+                <td>${child.guardianName}</td>
+                <td>${child.phone}</td>
+                <td>${child.supportNote || '-'}</td>
+                <td><button class="delete-btn" onclick="deleteChild(${child.id})">አጥፋ</button></td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+        updateStats();
+    }
+
+    document.getElementById('childForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const newChild = {
+            id: Math.floor(1000 + Math.random() * 9000),
+            name: document.getElementById('childName').value,
+            gender: document.getElementById('gender').value,
+            age: document.getElementById('age').value,
+            kebele: document.getElementById('kebele').value,
+            status: document.getElementById('status').value,
+            education: document.getElementById('education').value,
+            guardianName: document.getElementById('guardianName').value,
+            phone: document.getElementById('phone').value,
+            supportNote: document.getElementById('supportNote').value,
+            regDate: new Date().toLocaleDateString('am-ET')
+        };
+
+        childrenData.push(newChild);
+        localStorage.setItem('anededChildrenRecords', JSON.stringify(childrenData));
+        
+        this.reset();
+        displayData();
+        alert('የህፃኑ መረጃ በአነደድ ወረዳ ሴ/ህ/ማ/ጉዳይ ጽ/ቤት መዝገብ ላይ በተሳካ ሁኔታ ተመዝግቧል!');
+    });
+
+    function deleteChild(id) {
+        if(confirm('ይህንን መረጃ ከመዝገብ ላይ ለማጥፋት እርግጠኛ ነዎት?')) {
+            childrenData = childrenData.filter(child => child.id !== id);
+            localStorage.setItem('anededChildrenRecords', JSON.stringify(childrenData));
+            displayData();
+        }
+    }
+
+    function searchChild() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = childrenData.filter(child => 
+            child.name.toLowerCase().includes(query) || 
+            child.kebele.toLowerCase().includes(query) ||
+            child.status.toLowerCase().includes(query) ||
+            child.phone.includes(query) ||
+            child.guardianName.toLowerCase().includes(query)
+        );
+        displayData(filtered);
+    }
+
+    function exportToCSV() {
+        if (childrenData.length === 0) {
+            alert('ወደ Excel የሚወርድ የተመዘገበ መረጃ የለም!');
+            return;
+        }
+
+        const headers = ['መለያ ቁጥር', 'የህፃኑ ሙሉ ስም', 'ፆታ', 'ዕድሜ', 'ቀበሌ', 'የህፃኑ ሁኔታ', 'የትምህርት ሁኔታ', 'የአሳዳጊ ስም', 'ስልክ ቁጥር', 'የተደረገ ድጋፍ/ማስታወሻ', 'የተመዘገበበት ቀን'];
+        
+        const rows = childrenData.map(child => [
+            `"ANE-${child.id}"`,
+            `"${child.name.replace(/"/g, '""')}"`,
+            `"${child.gender}"`,
+            child.age,
+            `"${child.kebele.replace(/"/g, '""')}"`,
+            `"${child.status}"`,
+            `"${child.education}"`,
+            `"${child.guardianName.replace(/"/g, '""')}"`,
+            `"${child.phone}"`,
+            `"${(child.supportNote || '').replace(/"/g, '""')}"`,
+            `"${child.regDate || ''}"`
+        ]);
+
+        let csvContent = "\uFEFF" + headers.join(",") + "\n" + rows.map(e => e.join(",")).join("\n");
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        
+        const today = new Date().toISOString().slice(0, 10);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `Aneded_Woreda_Children_Data_${today}.csv`);
+        link.style.visibility = 'hidden';
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
